@@ -1,0 +1,5 @@
+-r requirements.txt
+statsmodels>=0.14
+streamlit>=1.40
+plotly>=5.15
+pytest>=8
