@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+refresh_state/
+cloud_research/
+cloud_publish/
+.streamlit/secrets.toml
+.pytest_cache/
