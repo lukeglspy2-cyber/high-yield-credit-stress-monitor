@@ -1,0 +1,42 @@
+name: LGCSI daily refresh (private)
+on:
+  workflow_dispatch:
+    inputs:
+      rebuild_research:
+        description: Refit historical Parts 4 and 5 (otherwise retain prior research)
+        type: boolean
+        default: false
+  schedule:
+    - cron: '35 16 * * 1-5'
+      timezone: 'America/Los_Angeles'
+    - cron: '17 20 * * 1-5'
+      timezone: 'America/Los_Angeles'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: lgcsi-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: ${{ github.event.repository.private == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      MPLBACKEND: Agg
+      GITHUB_TOKEN: ${{ github.token }}
+      REBUILD_RESEARCH: ${{ inputs.rebuild_research }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pytest test_part6.py test_part7.py test_part8.py -q
+      - run: python cloud_refresh.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lgcsi-validated-snapshot
+          path: cloud_publish/
+          if-no-files-found: error
+          retention-days: 30
