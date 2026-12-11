@@ -227,3 +227,8 @@ cloud_research/
 cloud_publish/
 .streamlit/secrets.toml
 .pytest_cache/
+
+# Local research inputs and generated outputs
+/data/raw/
+/data/processed/
+/outputs/

@@ -5,6 +5,7 @@ from pathlib import Path
 import argparse
 import numpy as np
 import pandas as pd
+from packaging.version import Version
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 from macro_charts import PALETTE, INK, MUTED
@@ -38,7 +39,9 @@ ETF_REQUIRED = ['HYG','IEI','SPY']
 
 
 def read_frame(path):
-    f = pd.read_csv(path, index_col='Date', parse_dates=True)
+    # pandas 3.1+ uses a unified converter; older versions need explicit round-trip parsing.
+    precision = {'float_precision': 'round_trip'} if Version(pd.__version__) < Version('3.1.0') else {}
+    f = pd.read_csv(path, index_col='Date', parse_dates=True, **precision)
     if not isinstance(f.index,pd.DatetimeIndex) or f.index.hasnans or f.index.has_duplicates:
         raise ValueError(f'Invalid or duplicate dates in {path}')
     f = f.sort_index().apply(pd.to_numeric, errors='raise')

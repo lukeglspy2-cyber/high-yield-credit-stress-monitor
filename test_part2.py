@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import numpy as np
 import pandas as pd
-from part2 import prior_stats, prepare, forward_targets, features, lead_lag, summarize, load_inputs, DAILY_REQUIRED, ETF_REQUIRED
+from part2 import prior_stats, prepare, forward_targets, features, lead_lag, summarize, load_inputs, read_frame, DAILY_REQUIRED, ETF_REQUIRED
 
 
 def fixture(n=800):
@@ -17,6 +17,13 @@ def fixture(n=800):
 
 
 class Tests(unittest.TestCase):
+    def test_csv_roundtrip_precision(self):
+        expected = pd.DataFrame({"spread": [461.00000000000006, 350.00000000000006, 350.0]}, index=pd.date_range("2026-01-01", periods=3, name="Date"))
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/"precision.csv"
+            expected.to_csv(path)
+            pd.testing.assert_frame_equal(expected, read_frame(path), check_exact=True, check_freq=False)
+
     def test_prior_only_and_missing(self):
         idx=pd.bdate_range('2024-01-01',periods=7); s=pd.Series([1.,2.,3.,np.nan,5.,6.,100.],index=idx)
         a=prior_stats(s,3); self.assertAlmostEqual(a.loc[idx[4],'z'],3); self.assertEqual(a.loc[idx[4],'percentile'],100); self.assertTrue(pd.isna(a.loc[idx[3],'z']))
