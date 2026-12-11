@@ -1,62 +1,179 @@
 # High-Yield Credit Stress Monitor
 
-**Luke Gillespie | Independent global macro and corporate credit research**
+**Author:** Luke Gillespie  
+**Version:** 1.0.0
 
-A Python research platform for monitoring US corporate credit conditions, quantifying relative stress, testing forward predictive value, and modeling high-yield bond ETF repricing under interest-rate and spread shocks.
+[Launch the Interactive Research Dashboard](https://high-yield-credit-stress-monitor.streamlit.app/)
 
-**Dashboard:** [High-Yield Credit Stress Monitor](https://high-yield-credit-stress-monitor.streamlit.app/) (availability depends on app visibility and validated snapshot access).
+## Project Overview
+
+A Python-based corporate credit research platform designed to monitor
+high-yield credit conditions, identify credit-quality divergence,
+analyze macroeconomic drivers and evaluate hypothetical credit trades.
+
+The platform incorporates an original composite indicator, the
+Luke Gillespie Credit Stress Index (LGCSI), alongside historical
+stress analysis, statistical validation and interactive HYG
+scenario modeling.
 
 ## Luke Gillespie Credit Stress Index (LGCSI)
 
-LGCSI v1.0 is a descriptive 0–100 weighted composite of eight indicators. Each input is ranked against its own strictly prior 252 valid observations using midranks; change metrics use 20 observed SPY sessions. No missing values are filled. All eight components must be present on a scored date.
+The LGCSI is a composite credit stress indicator ranging from 0 to 100,
+constructed using eight underlying components across five weighted
+research pillars.
 
-| Pillar | Weight | Inputs |
-|---|---:|---|
-| Aggregate spreads | 25% | HY option-adjusted spread |
-| Credit quality divergence | 25% | CCC–BB and B–BB OAS differences |
-| Spread widening momentum | 20% | 20-session HY OAS and CCC–BB changes |
-| Credit ETF weakness | 15% | 20-session IEI return minus HYG return |
-| Broader financial stress | 15% | VIX and Moody's Baa–10Y Treasury spread |
+| Pillar | Weight |
+|---|---:|
+| Aggregate credit spreads | 25% |
+| Credit-quality divergence | 25% |
+| Spread-widening momentum | 20% |
+| Credit ETF weakness | 15% |
+| Broader financial stress | 15% |
 
-Within each pillar, inputs are equally weighted. Regimes: Low [0,20), Subdued [20,40), Normal [40,60), Elevated [60,80), High [80,100]. The index measures stress relative to trailing conditions, not a crisis/default probability or a standalone trading signal.
+Individual components are normalized using trailing 252-observation
+percentile rankings.
 
-## Research modules
+### Credit Stress Regimes
 
-| Module | Implementation |
+| LGCSI Score | Regime |
 |---|---|
-| Data acquisition | `credit_data.py`, `part1.py` — 15 FRED series and five ETF histories; frequency separation, units, source coverage and hashes |
-| Credit stress | `part2.py` — rolling z-scores, percentiles, lead–lag and conditional forward outcomes |
-| Composite index | `part3.py` — LGCSI, pillar attribution and stress regimes |
-| Predictive validation | `part4.py` — OLS/HAC, chronological expanding fits, matured training labels, baseline comparisons and nonoverlapping checks |
-| HYG scenario lab | `part5.py` — conditional rate/spread sensitivities, duration shocks, signed-share P&L and put-spread expiry payoff |
-| Dashboard | `credit_dashboard.py`, `dashboard_data.py`, `cloud_dashboard.py` — six interactive tabs |
-| Data refresh | `refresh_data.py`, `cloud_refresh.py`, `cloud_snapshot.py` — staged validation, previous snapshot retention, cloud scheduling and manifest reconciliation |
+| 0–20 | Low |
+| 20–40 | Subdued |
+| 40–60 | Normal |
+| 60–80 | Elevated |
+| 80–100 | High |
 
-Detailed implementation notes: [Part 2](PART2_README.md), [Part 3](PART3_README.md), [Part 4](PART4_README.md), [Part 5](PART5_README.md), [Part 6](PART6_README.md), [Part 7](PART7_README.md), [Part 8](PART8_README.md). Earlier notes describe their original development stages; this README and the current workflow supersede the original deployment instructions.
+The index measures relative credit stress rather than the probability
+of a financial crisis.
 
-## Research conclusions and limitations
+## Research Modules
 
-The composite describes relative credit stress. Chronological retrospective validation did **not** establish reliable incremental forecasting value from adding LGCSI to spread and macro baselines. The short OAS history, overlapping outcomes, correlated predictors, assumed release delays and revised data limit inference. No final untouched holdout or verified vintage dataset is claimed. The long-run Baa spread is a separate proxy, not historical HY OAS. The HYG scenario engine uses first-order rate and spread duration assumptions and is conditional on specified shocks, not a price forecast. Option payoffs assume expiration, not live options pricing. No simulated results are represented as executed trades.
+### 1. Credit Data Acquisition
 
-## Reproduce locally
+Automated acquisition, normalization and validation of corporate
+credit spreads, Treasury yields, financial conditions indicators
+and ETF market data.
 
-Python 3.12 recommended. From the repository root:
+### 2. Historical Credit Stress
 
-```sh
+- Credit spreads across BB, B and CCC ratings
+- Credit-quality divergence
+- Rolling z-scores and percentile rankings
+- Historical stress regimes
+- Lead-lag relationships
+- Forward asset returns and spread movements
+
+### 3. Composite Credit Stress Index
+
+- Eight underlying indicators
+- Five fixed-weight research pillars
+- Daily composite index calculation
+- Component-level attribution
+- Stress level and momentum decomposition
+
+### 4. Macroeconomic and Predictive Validation
+
+- Multivariate OLS regressions
+- HAC-adjusted confidence intervals
+- Expanding-window forecast evaluation
+- Benchmark model comparisons
+- Nonoverlapping observation sensitivity tests
+- Incremental forecasting value analysis
+
+Historical testing did not establish reliable incremental forecasting
+value for LGCSI. The index is therefore presented as a descriptive
+credit monitoring tool rather than a validated trading signal.
+
+### 5. HYG Valuation and Scenario Modeling
+
+- Interest-rate and credit-spread sensitivity
+- Duration-based price approximations
+- Empirical regression-based shock estimates
+- Hypothetical long and short position P&L
+- Portfolio risk-budget analysis
+- Debit put-spread expiration payoffs
+
+### 6. Interactive Research Dashboard
+
+A six-tab Streamlit research terminal covering:
+
+- LGCSI overview
+- Corporate credit markets
+- Historical credit stress
+- Macroeconomic drivers and validation
+- HYG scenario laboratory
+- Data coverage and methodology
+
+## Automated Data Pipeline
+
+GitHub Actions supports scheduled cloud-based data refreshes,
+validation and snapshot generation.
+
+The Streamlit dashboard retrieves the latest available validated
+snapshot and displays observation dates and data freshness warnings.
+
+Data is end-of-day and subject to source publication delays.
+
+## Technology Stack
+
+- Python
+- pandas
+- NumPy
+- Matplotlib
+- Plotly
+- statsmodels
+- Streamlit
+- GitHub Actions
+- pytest
+
+## Running Locally
+
+Install dependencies:
+
+```bash
 python -m pip install -r requirements.txt
+```
+
+Run automated tests:
+
+```bash
 python -m pytest -q
+```
+
+Refresh the research data:
+
+```bash
 python refresh_data.py
+```
+
+Launch the dashboard:
+
+```bash
 python -m streamlit run credit_dashboard.py
 ```
 
-The refresh fetches latest available completed-session observations. Source release lags can leave the index behind the latest ETF session. For saved regression studies, first acquire local Part 1 inputs using `python part1.py --end YYYY-MM-DD --refresh` (replace the date); then run `python part2.py --no-show` through `python part5.py --no-show` individually. Historical research outputs retain their own input dates. Source downloads require network access; test fixtures are synthetic and never substituted for missing production data.
+## Data Sources
 
-## Cloud operation and auditability
+- Federal Reserve Economic Data (FRED)
+- ICE BofA corporate credit indices
+- Moody's
+- Federal Reserve
+- CBOE
+- Yahoo Finance
 
-GitHub Actions schedules refreshes at 4:35 PM and 8:17 PM Pacific on weekdays, subject to GitHub scheduling delays. The hosted dashboard reads the latest successful validated snapshot; a later failure is flagged. The browser cache is five minutes on interaction, not a real-time feed. Artifacts expire after 30 days, so this is not a permanent point-in-time archive. The separate offline test workflow runs without downloading market data.
+## Research Limitations
 
-Public code publication does not authorize redistribution of third-party data. The refresh workflow runs on private repositories or, on public repositories, only when the repository variable `LGCSI_PUBLIC_DATA_AUTHORIZED` is explicitly set to `true` by an owner who has verified applicable rights for artifacts, logs and app display. Existing private workflow artifacts and history must be reviewed before changing visibility. See [FRED series notes](https://fred.stlouisfed.org/series/BAMLH0A0HYM2) and [Yahoo Finance](https://finance.yahoo.com/). Do not commit source data, generated outputs, credentials or secrets. Hosted credentials are configured in Streamlit Secrets; no token belongs in code. See Part 8 for original secret configuration.
+The platform is intended for research and educational purposes.
+Historical sample limitations, data publication delays, model
+assumptions and overlapping observations should be considered
+when interpreting results.
 
-## Reproducibility note
+Scenario valuations are conditional estimates, not price forecasts.
 
-The final audit explicitly selects round-trip floating-point precision when reading processed CSVs to preserve stored values and avoid parser-dependent percentile tie differences. The weights, inputs and index formula are unchanged. The original 38 tests passed independently; a regression test covers the CSV precision fix. Historical snapshots can revise as provider history changes; this is distinct from a new observation date.
+## Author
+
+Luke Gillespie
+
+Independent global macroeconomic and financial markets research,
+with an emphasis on fixed income, corporate credit, currencies
+and cross-asset investment analysis.
